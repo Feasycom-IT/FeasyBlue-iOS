@@ -55,6 +55,9 @@ typedef void(^_Nullable SendBlock)(FEPeripheral * _Nonnull peripheral, NSError* 
 /// 接收蓝牙外设返回数据的回调
 typedef void(^_Nullable ReceiveBlock)(FEPeripheral * _Nonnull peripheral, CBCharacteristic * _Nonnull characteristic, NSError * _Nullable error);
 
+/// 主动读取特征值的回调（value 为读取到的数据，失败时为 nil；error 为 nil 表示读取成功）
+typedef void(^_Nullable ReadCharacteristicBlock)(FEPeripheral * _Nonnull peripheral, CBCharacteristic * _Nullable characteristic, NSData * _Nullable value, NSError * _Nullable error);
+
 typedef void(^_Nullable ReceiveL2CAPBlock)(FEPeripheral * _Nonnull peripheral, NSData * _Nonnull data, NSError * _Nullable error);
 
 NS_ASSUME_NONNULL_BEGIN
@@ -156,6 +159,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSArray<CBCharacteristic *> *)allReadCharacteristic;
 /// Read特征
 - (void)readValueForCharacteristic:(CBCharacteristic *)characteristic;
+/// Read特征（带单次结果回调，适用于读取加密特征触发配对等需要感知结果的场景）
+/// @param characteristic 待读取的特征
+/// @param completion 单次读取结果回调（在 peripheralQueue 回调；成功时 error 为 nil 且返回数据，失败或过程中断连时返回 error）
+- (void)readValueForCharacteristic:(CBCharacteristic *)characteristic
+                        completion:(ReadCharacteristicBlock)completion;
 /// 读取RSSI值
 - (void)readRSSI;
 
